@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InternFill</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 380px;
+      min-height: 500px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px;
+      background: #ffffff;
+      color: #1a1a1a;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+      padding: 16px 18px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header-icon { font-size: 22px; }
+    .header-text h1 { font-size: 15px; font-weight: 600; color: #fff; }
+    .header-text p  { font-size: 11px; color: rgba(255,255,255,0.8); margin-top: 1px; }
+    .header-actions { margin-left: auto; display: flex; gap: 6px; }
+    .icon-btn {
+      background: rgba(255,255,255,0.2);
+      border: none; border-radius: 6px;
+      width: 30px; height: 30px;
+      cursor: pointer; font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; transition: background 0.15s;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.35); }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #eee;
+      background: #fafafa;
+    }
+    .tab {
+      flex: 1; padding: 10px 0;
+      font-size: 12px; font-weight: 500;
+      text-align: center; cursor: pointer;
+      color: #888; border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .tab.active { color: #6c5ce7; border-bottom-color: #6c5ce7; background: #fff; }
+
+    /* ── Panels ── */
+    .panel { display: none; padding: 14px 16px; }
+    .panel.active { display: block; }
+
+    /* ── Status bar ── */
+    .status-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: #f0f9ff; border: 1px solid #bae6fd;
+      border-radius: 8px; padding: 8px 12px; margin-bottom: 14px;
+      font-size: 12px; color: #0369a1;
+    }
+    .status-bar.warning { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+    .status-bar.success { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; flex-shrink: 0; }
+    .status-dot.orange { background: #fb923c; }
+    .status-dot.green  { background: #4ade80; }
+
+    /* ── Section headers ── */
+    .section-label {
+      font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.06em; color: #999; margin: 14px 0 6px;
+    }
+
+    /* ── Form fields ── */
+    .field-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+    .field-row { display: flex; gap: 8px; }
+    .field-row .field { flex: 1; }
+
+    .field label {
+      display: block; font-size: 11px; font-weight: 500;
+      color: #666; margin-bottom: 3px;
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%; padding: 7px 10px;
+      border: 1px solid #ddd; border-radius: 7px;
+      font-size: 13px; color: #1a1a1a;
+      background: #fff; outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus { border-color: #a29bfe; box-shadow: 0 0 0 2px rgba(108,92,231,0.1); }
+    .field textarea { resize: vertical; min-height: 80px; }
+
+    /* ── Skills tags ── */
+    .skills-container {
+      border: 1px solid #ddd; border-radius: 7px;
+      padding: 6px 8px; min-height: 38px;
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      cursor: text; background: #fff;
+    }
+    .skills-container:focus-within { border-color: #a29bfe; box-shadow: 0 0 0 2px rgba(108,92,231,0.1); }
+    .skill-tag {
+      background: #ede9fe; color: #5b21b6;
+      font-size: 11px; padding: 2px 8px; border-radius: 20px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .skill-tag button { background: none; border: none; cursor: pointer; color: #7c3aed; font-size: 12px; padding: 0; line-height: 1; }
+    .skills-input {
+      border: none; outline: none; font-size: 13px;
+      min-width: 80px; flex: 1; font-family: inherit;
+      background: transparent;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%; padding: 10px;
+      border-radius: 8px; border: none;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: #6c5ce7; color: #fff; }
+    .btn-primary:hover { background: #5a4bd1; }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary { background: #f5f3ff; color: #6c5ce7; border: 1px solid #ddd6fe; margin-top: 8px; }
+    .btn-secondary:hover { background: #ede9fe; }
+    .btn-danger { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; margin-top: 6px; }
+    .btn-danger:hover { background: #ffe4e6; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ── Settings ── */
+    .setting-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 0; border-bottom: 1px solid #f3f3f3;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-info h4 { font-size: 13px; font-weight: 500; color: #1a1a1a; }
+    .setting-info p  { font-size: 11px; color: #888; margin-top: 2px; }
+
+    .toggle { position: relative; width: 38px; height: 20px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: #ddd; border-radius: 20px; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle-slider::before {
+      content: ''; position: absolute;
+      width: 14px; height: 14px; left: 3px; bottom: 3px;
+      background: #fff; border-radius: 50%; transition: transform 0.2s;
+    }
+    .toggle input:checked + .toggle-slider { background: #6c5ce7; }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(18px); }
+
+    .api-selector {
+      display: flex; gap: 6px; margin-bottom: 10px;
+    }
+    .api-option {
+      flex: 1; padding: 8px; text-align: center;
+      border: 1px solid #ddd; border-radius: 8px;
+      cursor: pointer; font-size: 12px; font-weight: 500;
+      color: #555; transition: all 0.15s; background: #fff;
+    }
+    .api-option.selected { border-color: #6c5ce7; background: #f5f3ff; color: #6c5ce7; }
+
+    /* ── Fill panel ── */
+    .fill-section {
+      background: #f9f7ff; border: 1px solid #ddd6fe;
+      border-radius: 10px; padding: 14px; margin-bottom: 12px;
+    }
+    .fill-section h3 { font-size: 13px; font-weight: 600; color: #4c1d95; margin-bottom: 4px; }
+    .fill-section p  { font-size: 12px; color: #7c3aed; line-height: 1.5; }
+
+    .progress-bar {
+      height: 4px; background: #ede9fe; border-radius: 4px;
+      margin: 10px 0; overflow: hidden; display: none;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #6c5ce7, #a29bfe);
+      border-radius: 4px; width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .log-box {
+      background: #1e1b2e; border-radius: 8px;
+      padding: 10px 12px; font-size: 11px;
+      color: #a29bfe; line-height: 1.7;
+      max-height: 120px; overflow-y: auto;
+      display: none; font-family: monospace;
+    }
+    .log-box .log-ok   { color: #4ade80; }
+    .log-box .log-info { color: #a29bfe; }
+    .log-box .log-warn { color: #fbbf24; }
+
+    /* ── Save indicator ── */
+    .save-toast {
+      position: fixed; bottom: 12px; left: 50%;
+      transform: translateX(-50%) translateY(40px);
+      background: #15803d; color: #fff;
+      padding: 7px 16px; border-radius: 20px;
+      font-size: 12px; font-weight: 500;
+      opacity: 0; transition: all 0.25s;
+      pointer-events: none; white-space: nowrap;
+    }
+    .save-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .char-count { font-size: 10px; color: #bbb; text-align: right; margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-icon">🤖</div>
+    <div class="header-text">
+      <h1>InternFill</h1>
+      <p>AI-powered form auto-fill</p>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="refreshBtn" title="Refresh page status">↻</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" data-tab="fill">🪄 Fill</div>
+    <div class="tab" data-tab="profile">👤 Profile</div>
+    <div class="tab" data-tab="settings">⚙️ Settings</div>
+  </div>
+
+  <!-- ═══ FILL PANEL ═══ -->
+  <div class="panel active" id="tab-fill">
+    <div class="status-bar" id="pageStatus">
+      <div class="status-dot" id="statusDot"></div>
+      <span id="statusText">Checking page...</span>
+    </div>
+
+    <div class="fill-section">
+      <h3>✨ How it works</h3>
+      <p>Click "Auto-Fill Form" below. The AI reads every question on the form and fills in the best answer from your profile — including dropdowns, checkboxes, and open-ended questions.</p>
+    </div>
+
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="log-box" id="logBox"></div>
+
+    <button class="btn btn-primary" id="fillBtn">
+      <span>⚡</span> Auto-Fill This Form
+    </button>
+    <button class="btn btn-secondary" id="clearBtn">
+      🗑️ Clear Filled Fields
+    </button>
+  </div>
+
+  <!-- ═══ PROFILE PANEL ═══ -->
+  <div class="panel" id="tab-profile">
+    <div class="section-label">Personal Info</div>
+    <div class="field-group">
+      <div class="field-row">
+        <div class="field">
+          <label>Full Name</label>
+          <input type="text" id="p-name" placeholder="Ahmad Khan" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="p-email" placeholder="ahmad@email.com" />
+        </div>
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" id="p-phone" placeholder="+92 300 0000000" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Education</div>
+    <div class="field-group">
+      <div class="field-row">
+        <div class="field">
+          <label>University</label>
+          <input type="text" id="p-university" placeholder="NUST, Islamabad" />
+        </div>
+        <div class="field">
+          <label>Degree</label>
+          <input type="text" id="p-degree" placeholder="BS Computer Science" />
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>GPA / CGPA</label>
+          <input type="text" id="p-gpa" placeholder="3.7 / 4.0" />
+        </div>
+        <div class="field">
+          <label>Graduation Year</label>
+          <input type="text" id="p-gradyear" placeholder="2026" />
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Field & Specialization</div>
+    <div class="field-group">
+      <div class="field">
+        <label>Primary Field</label>
+        <select id="p-field">
+          <option value="">Select your field...</option>
+          <option>Artificial Intelligence / ML</option>
+          <option>Field Engineer</option>
+          <option>Software Engineering</option>
+          <option>Data Science</option>
+          <option>Cybersecurity</option>
+          <option>Embedded Systems</option>
+          <option>Network Engineering</option>
+          <option>Cloud / DevOps</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Custom field / specialization (optional)</label>
+        <input type="text" id="p-field-custom" placeholder="e.g. AI + Field Engineer, NLP, etc." />
+      </div>
+    </div>
+
+    <div class="section-label">Skills</div>
+    <div class="field">
+      <label>Add skills (press Enter or comma)</label>
+      <div class="skills-container" id="skillsContainer">
+        <input class="skills-input" id="skillsInput" placeholder="Python, TensorFlow, C++..." />
+      </div>
+    </div>
+
+    <div class="section-label">Links</div>
+    <div class="field-group">
+      <div class="field">
+        <label>CV / Resume Link</label>
+        <input type="url" id="p-cv" placeholder="https://drive.google.com/..." />
+      </div>
+      <div class="field">
+        <label>LinkedIn</label>
+        <input type="url" id="p-linkedin" placeholder="https://linkedin.com/in/..." />
+      </div>
+      <div class="field">
+        <label>GitHub</label>
+        <input type="url" id="p-github" placeholder="https://github.com/..." />
+      </div>
+      <div class="field">
+        <label>Portfolio (optional)</label>
+        <input type="url" id="p-portfolio" placeholder="https://yoursite.com" />
+      </div>
+    </div>
+
+    <div class="section-label">Personal Summary</div>
+    <div class="field">
+      <label>Your summary / bio (used for open-ended AI answers)</label>
+      <textarea id="p-summary" placeholder="Brief intro about yourself — your background, interests, goals. The AI will use this to answer motivational questions like 'Why do you want this internship?' or 'Tell us about yourself'."></textarea>
+      <div class="char-count" id="summaryCount">0 / 600</div>
+    </div>
+
+    <button class="btn btn-primary" id="saveProfileBtn" style="margin-top: 10px;">
+      💾 Save Profile
+    </button>
+    <button class="btn btn-danger" id="clearProfileBtn">
+      🗑️ Clear All Profile Data
+    </button>
+  </div>
+
+  <!-- ═══ SETTINGS PANEL ═══ -->
+  <div class="panel" id="tab-settings">
+    <div class="section-label">AI Provider</div>
+    <div class="api-selector">
+      <div class="api-option selected" data-api="mistral">🟠 Mistral AI</div>
+      <div class="api-option" data-api="claude">🟣 Claude</div>
+    </div>
+
+    <div class="field-group" id="mistral-key-group">
+      <div class="field">
+        <label>Mistral API Key</label>
+        <input type="password" id="s-mistral-key" placeholder="Enter your Mistral API key..." />
+      </div>
+    </div>
+    <div class="field-group" id="claude-key-group" style="display:none;">
+      <div class="field">
+        <label>Anthropic (Claude) API Key</label>
+        <input type="password" id="s-claude-key" placeholder="Enter your Anthropic API key..." />
+      </div>
+    </div>
+
+    <div class="section-label">Behavior</div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <h4>Auto-fill on page load</h4>
+        <p>Automatically start filling when a Google Form opens</p>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="s-autofill" />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <h4>Show fill log</h4>
+        <p>Display what the AI is doing in real time</p>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="s-showlog" checked />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <h4>AI-generated answers</h4>
+        <p>Use AI to answer open-ended questions using your summary</p>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="s-aianswers" checked />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-row">
+      <div class="setting-info">
+        <h4>Highlight filled fields</h4>
+        <p>Show a purple glow on fields that were auto-filled</p>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="s-highlight" checked />
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+
+    <button class="btn btn-primary" id="saveSettingsBtn" style="margin-top: 14px;">
+      💾 Save Settings
+    </button>
+  </div>
+
+  <div class="save-toast" id="saveToast">✓ Saved!</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
