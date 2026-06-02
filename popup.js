@@ -48,8 +48,8 @@ $('skillsContainer').addEventListener('click', () => $('skillsInput').focus());
 
 // ── Summary char counter ───────────────────────────────
 $('p-summary').addEventListener('input', function () {
-  $('summaryCount').textContent = `${this.value.length} / 600`;
-  if (this.value.length > 600) this.value = this.value.slice(0, 600);
+  $('summaryCount').textContent = `${this.value.length} / 5000`;
+  if (this.value.length > 5000) this.value = this.value.slice(0, 5000);
 });
 
 // ── API provider toggle ────────────────────────────────
@@ -87,7 +87,7 @@ chrome.storage.local.get(['profile', 'settings'], ({ profile, settings }) => {
     $('p-github').value     = profile.github     || '';
     $('p-portfolio').value  = profile.portfolio  || '';
     $('p-summary').value    = profile.summary    || '';
-    $('summaryCount').textContent = `${(profile.summary || '').length} / 600`;
+    $('summaryCount').textContent = `${(profile.summary || '').length} / 5000`;
     skills = profile.skills || [];
     renderSkills();
   }
@@ -299,15 +299,17 @@ async function getAIMappings(fields, profile, settings, apiKey, provider) {
   const effectiveField = profile.fieldCustom || profile.field || 'Not specified';
   const skillsList = (profile.skills || []).join(', ') || 'Not specified';
 
-  const systemPrompt = `You are a form-filling assistant. Given a user's profile and a list of form fields, return ONLY a valid JSON array of objects. Each object must have:
+  const systemPrompt = `You are an expert internship application assistant. Given a user's detailed profile/bio and a list of form fields, return ONLY a valid JSON array of objects. Each object must have:
 - "index": the 1-based field number (integer)
 - "value": the best answer string for that field
 
 Rules:
 - For dropdown/radio fields, pick the closest matching option from the provided list — use the EXACT option text
 - For checkboxes, return a comma-separated list of option texts to check
-- For open-ended "motivational" questions (why do you want this, tell us about yourself, etc.), write a concise 2-3 sentence answer using the user's summary
-- For unknown/irrelevant fields, use an empty string ""
+- For open-ended questions (why do you want this, tell us about yourself, motivation, goals, strengths, relevant experience, projects, achievements, career goals, why this company, etc.) — write a DETAILED personalized 3-5 sentence answer using facts, projects, and experiences from the user's full bio. Make it sound natural, specific, and genuine — not generic. Reference real details from their bio.
+- For short factual fields (name, email, phone, university, GPA, year, links) fill directly from profile data
+- For unknown or irrelevant fields use an empty string ""
+- Never invent facts not present in the profile
 - Return ONLY the JSON array, no explanation, no markdown, no backticks`;
 
   const userPrompt = `My profile:
@@ -347,7 +349,7 @@ Return a JSON array with the answer for each field.`;
           { role: 'user',   content: userPrompt }
         ],
         temperature: 0.2,
-        max_tokens: 1500
+        max_tokens: 3000
       })
     });
     if (!res.ok) throw new Error(`Mistral API ${res.status}: ${await res.text()}`);
@@ -365,7 +367,7 @@ Return a JSON array with the answer for each field.`;
       },
       body: JSON.stringify({
         model: 'claude-haiku-4-5-20251001',
-        max_tokens: 1500,
+        max_tokens: 3000,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }]
       })
